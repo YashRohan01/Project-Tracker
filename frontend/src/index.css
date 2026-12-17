@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+/* Every colour in the app comes from these tokens. The dark theme further down
+   overrides the same names, so components never need to know which one is on. */
+@theme {
+  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --color-nav-bg: #15242c;
+  --color-canvas-base: #f5f7f8;
+  --color-canvas-surface: #ffffff;
+  --color-canvas-sunken: #e9edf0;
+  --color-border-subtle: #dae0e5;
+  --color-border-bold: #aeb9c3;
+  --color-text-primary: #16222b;
+  --color-text-secondary: #4a5965;
+  --color-text-subtle: #62707c;
+
+  --color-brand: #0f766e;
+  --color-brand-hover: #0b5c56;
+  --color-brand-soft: #5bb8ae;
+  --color-on-brand: #ffffff;
+  --color-focus-ring: #149a8f;
+  --color-highlight: #b04f09;
+  --color-heading: #134e4a;
+  --color-tooltip: #16222b;
+  --color-on-tooltip: #ffffff;
+  --color-overlay: #0d171d66;
+
+  --color-status-todo-bg: #e4e9ed;
+  --color-status-todo-text: #40505c;
+  --color-status-inprogress-bg: #dfebfa;
+  --color-status-inprogress-text: #1c5591;
+  --color-status-review-bg: #fbecd2;
+  --color-status-review-text: #864209;
+  --color-status-done-bg: #d9f1e6;
+  --color-status-done-text: #0a5f47;
+  --color-status-blocked-bg: #fbe3e0;
+  --color-status-blocked-text: #9c2118;
+
+  --color-priority-high: #cf3a2c;
+  --color-priority-medium: #b86e06;
+  --color-priority-low: #3d74b5;
+
+  --color-type-epic: #7442d6;
+  --color-type-story: #2069bd;
+  --color-type-task: #0f766e;
+  --color-type-bug: #c4362a;
+  --color-type-release: #a85608;
+
+  --color-destructive-bg: #fbe3e0;
+  --color-destructive-text: #b02a1f;
+
+  /* Shadow tint and the sweep across loading placeholders. */
+  --shadow-ink: 13 27 36;
+  --shimmer: rgb(255 255 255 / 0.75);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-nav-bg: #0a1116;
+  --color-canvas-base: #0f171d;
+  --color-canvas-surface: #1a252d;
+  --color-canvas-sunken: #141e25;
+  --color-border-subtle: #2c3a45;
+  --color-border-bold: #4b5d6b;
+  --color-text-primary: #e5ebef;
+  --color-text-secondary: #b0bcc6;
+  --color-text-subtle: #8e9ca8;
+
+  --color-brand: #3fc7b8;
+  --color-brand-hover: #6bdacd;
+  --color-brand-soft: #1f8379;
+  --color-on-brand: #06211e;
+  --color-focus-ring: #3fc7b8;
+  --color-highlight: #f2b04c;
+  --color-heading: #a5e5dc;
+  --color-tooltip: #dfe6eb;
+  --color-on-tooltip: #16222b;
+  --color-overlay: #03080bb3;
+
+  --color-status-todo-bg: #2b3944;
+  --color-status-todo-text: #bac7d1;
+  --color-status-inprogress-bg: #1b3552;
+  --color-status-inprogress-text: #9cc7f5;
+  --color-status-review-bg: #43301a;
+  --color-status-review-text: #f3c27c;
+  --color-status-done-bg: #173d33;
+  --color-status-done-text: #86dcbc;
+  --color-status-blocked-bg: #4a2522;
+  --color-status-blocked-text: #f7aba2;
+
+  --color-priority-high: #f27a6c;
+  --color-priority-medium: #e9ab4b;
+  --color-priority-low: #7cb0e8;
+
+  --color-type-epic: #b596f5;
+  --color-type-story: #7db5f2;
+  --color-type-task: #4fcbbd;
+  --color-type-bug: #f5897c;
+  --color-type-release: #eeaf5f;
+
+  --color-destructive-bg: #4a2522;
+  --color-destructive-text: #f7998e;
+
+  --shadow-ink: 0 0 0;
+  --shimmer: rgb(255 255 255 / 0.07);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  zoom: 0.9;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-canvas-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Route change: content fades in with a small rise. `backwards` fill means no
+   transform is left on the wrapper afterwards — a lingering transform would
+   become the containing block for position:fixed descendants (flyouts, the
+   drag overlay) and throw their placement off. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
+/* The enlarged ticket view has far more room than the side panel, so everything
+   inside it steps up one notch on the type scale (labels, body text, inputs and
+   dropdown rows alike). Written as descendant rules so the shared pickers and
+   editors it embeds scale with it. */
+.ticket-fs .text-\[10px\] {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.ticket-fs .text-\[11px\] {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+.ticket-fs .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.ticket-fs .text-sm {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* Skeleton placeholders: a pale block with a soft highlight sweeping across it.
+   Shape (border-radius) and size come from utility classes on the element. */
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-canvas-sunken);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* The same placeholder on the sidebar, which is dark in both themes. */
+.skeleton-dark {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skeleton-dark::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* A dragged ticket card "lifts" off the board: its shadow grows from the resting
+   card shadow into the glow, instead of popping in. Only box-shadow animates, so
+   the card keeps its exact size and stays aligned under the cursor. */
+@keyframes drag-lift {
+  from {
+    box-shadow: 0 1px 1px rgb(var(--shadow-ink) / 0.16), 0 0 1px 0 rgb(var(--shadow-ink) / 0.22);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--color-brand) 60%, transparent),
+      0 10px 20px -6px rgb(var(--shadow-ink) / 0.32),
+      0 0 12px 2px color-mix(in srgb, var(--color-brand) 45%, transparent);
+  }
+}
+
+.drag-lift {
+  animation: drag-lift 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drag-lift {
+    animation: none;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--color-brand) 60%, transparent),
+      0 10px 20px -6px rgb(var(--shadow-ink) / 0.32);
+  }
+}
+
+.card-shadow {
+  box-shadow: 0 1px 1px rgb(var(--shadow-ink) / 0.16), 0 0 1px 0 rgb(var(--shadow-ink) / 0.22);
+}
+
+.card-shadow-hover {
+  box-shadow: 0 4px 8px -2px rgb(var(--shadow-ink) / 0.18), 0 0 1px rgb(var(--shadow-ink) / 0.22);
+}
+
+.flyout-shadow {
+  box-shadow: 0 8px 16px -4px rgb(var(--shadow-ink) / 0.2), 0 0 1px rgb(var(--shadow-ink) / 0.24);
+}
+
+/* KPI tiles: a resting shadow, and a brand-tinted lift on the clickable ones. */
+.kpi-shadow {
+  box-shadow: 0 1px 1px rgb(var(--shadow-ink) / 0.14), 0 0 1px rgb(var(--shadow-ink) / 0.2);
+}
+
+.kpi-lift:hover {
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-brand) 45%, transparent);
+}
+
+.kpi-lift:active {
+  box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--color-brand) 45%, transparent);
+}
+
+/* The scrollbar lane is a fixed 12px; the thumb is inset by a transparent
+   border so it looks 6px thick, and the border shrinks on hover so it grows
+   without shifting the page layout. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-bold);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  transition: border-width 0.12s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 1px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,20 @@
+# Render blueprint: New > Blueprint, then pick this repository. See README.md.
+services:
+  - type: web
+    name: lanework
+    runtime: docker
+    plan: free
+    # Can't be changed later. Put the Neon database in the same place.
+    # Others: oregon, ohio, virginia, frankfurt
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SIGNUP_CODE
+        generateValue: true
+      # Render asks for these two when the blueprint is created.
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_EMAILS
+        sync: false

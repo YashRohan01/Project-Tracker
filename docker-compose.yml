@@ -1,0 +1,40 @@
+# Runs the board on this computer: docker compose up --build, then http://localhost:5173
+name: tracker
+
+services:
+  backend:
+    build: ./backend
+    image: tracker-backend
+    # Optional: Google and GitHub sign-in keys and the like. The values below win over it.
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      APP_ENV: development
+      DEV_RELOAD: "false"
+      HOST: 0.0.0.0
+      PORT: "8000"
+      PUBLIC_URL: http://localhost:5173
+      DATABASE_URL: sqlite:////data/tracker.db
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: tracker-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:5173:80"
+    restart: unless-stopped
+
+volumes:
+  data:

@@ -1,0 +1,32 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    gzip on;
+    gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+
+    # The site and the API share one address, which the session cookie relies on.
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        # The backend limits sign-in attempts by this address. Setting it here also stops visitors from faking it.
+        proxy_set_header CF-Connecting-IP $remote_addr;
+        # Just above the backend's own 8 MB limit, so that the backend gets to explain it.
+        client_max_body_size 9m;
+    }
+
+    # These files have their content's hash in the name.
+    location /assets/ {
+        try_files $uri =404;
+        include /etc/nginx/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Any other path is one of the site's own pages.
+    location / {
+        try_files $uri /index.html;
+        include /etc/nginx/security-headers.conf;
+        add_header Cache-Control "no-cache";
+    }
+}
